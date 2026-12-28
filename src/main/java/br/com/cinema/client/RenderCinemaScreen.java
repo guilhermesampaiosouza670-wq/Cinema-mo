@@ -56,22 +56,32 @@ public class RenderCinemaScreen extends TileEntitySpecialRenderer<TileEntityCine
         GlStateManager.disableLighting();
         GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
         bindTexture(textureLocation);
-        drawScreenFace(2.0D / 16.0D - 0.001D);
+        drawScreenFace(2.0D / 16.0D - 0.001D, false);
+        drawScreenFace(14.0D / 16.0D + 0.001D, true);
         GlStateManager.enableLighting();
         GlStateManager.popMatrix();
     }
 
-    private void drawScreenFace(double z) {
-        double minX = 2.0D / 16.0D;
-        double maxX = 14.0D / 16.0D;
-        double minY = 4.0D / 16.0D;
-        double maxY = 13.0D / 16.0D;
+    private void drawScreenFace(double z, boolean reverse) {
+        // This rectangle aligns with the dark glass area in tv_front.png.
+        double minX = 1.0D / 16.0D;
+        double maxX = 15.0D / 16.0D;
+        double minY = 4.25D / 16.0D;
+        double maxY = 13.6D / 16.0D;
+
         BufferBuilder buffer = Tessellator.getInstance().getBuffer();
         buffer.begin(GL11.GL_QUADS, DefaultVertexFormats.POSITION_TEX);
-        buffer.pos(minX, minY, z).tex(0, 1).endVertex();
-        buffer.pos(maxX, minY, z).tex(1, 1).endVertex();
-        buffer.pos(maxX, maxY, z).tex(1, 0).endVertex();
-        buffer.pos(minX, maxY, z).tex(0, 0).endVertex();
+        if (!reverse) {
+            buffer.pos(minX, minY, z).tex(0, 1).endVertex();
+            buffer.pos(maxX, minY, z).tex(1, 1).endVertex();
+            buffer.pos(maxX, maxY, z).tex(1, 0).endVertex();
+            buffer.pos(minX, maxY, z).tex(0, 0).endVertex();
+        } else {
+            buffer.pos(maxX, minY, z).tex(0, 1).endVertex();
+            buffer.pos(minX, minY, z).tex(1, 1).endVertex();
+            buffer.pos(minX, maxY, z).tex(1, 0).endVertex();
+            buffer.pos(maxX, maxY, z).tex(0, 0).endVertex();
+        }
         Tessellator.getInstance().draw();
     }
 }

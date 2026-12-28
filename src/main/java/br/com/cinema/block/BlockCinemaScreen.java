@@ -34,14 +34,19 @@ public class BlockCinemaScreen extends BlockContainer {
     public boolean onBlockActivated(World world, BlockPos pos, IBlockState state,
             EntityPlayer player, EnumHand hand, EnumFacing side,
             float hitX, float hitY, float hitZ) {
+        if (hand != EnumHand.MAIN_HAND) {
+            return true;
+        }
+
         if (!world.isRemote) {
             TileEntity tile = world.getTileEntity(pos);
             if (tile instanceof TileEntityCinemaScreen
-                    && ((TileEntityCinemaScreen) tile).isPowered()) {
-                player.openGui(CinemaMod.INSTANCE, 1, world, pos.getX(), pos.getY(), pos.getZ());
-            } else {
+                    && !((TileEntityCinemaScreen) tile).isPowered()) {
                 player.sendStatusMessage(new TextComponentString(
-                        "A TV está desligada. Use o controle para ligar."), true);
+                        "A TV está desligada. Use o controle remoto para ligar."), true);
+            } else {
+                // Open the library even if a launcher failed to restore the tile entity.
+                player.openGui(CinemaMod.INSTANCE, 1, world, pos.getX(), pos.getY(), pos.getZ());
             }
         }
         return true;
