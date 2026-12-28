@@ -37,6 +37,7 @@ public class Mp3Player {
     private volatile boolean paused;
     private volatile boolean decoding;
     private volatile String error = "";
+    private volatile long generation;
     private Thread decoderThread;
     private int source;
 
@@ -47,17 +48,18 @@ public class Mp3Player {
         stopping = false;
         paused = false;
         decoding = true;
+        final long playGeneration = ++generation;
         decoderThread = new Thread(new Runnable() {
             @Override
             public void run() {
-                decode(file);
+                decode(file, playGeneration);
             }
         }, "Cinema-MP3-Decoder");
         decoderThread.setDaemon(true);
         decoderThread.start();
     }
 
-    private void decode(File file) {
+    private void decode(File file, long playGeneration) {
         Bitstream bitstream = null;
         short[] chunk = null;
         int position = 0;
@@ -68,7 +70,8 @@ public class Mp3Player {
             bitstream = new Bitstream(input);
             Decoder decoder = new Decoder();
             Header header;
-            while (!stopping && (header = bitstream.readFrame()) != null) {
+            while (!stopping && generation == playGeneration
+                    && (header = bitstream.readFrame()) != null) {
                 SampleBuffer sampleBuffer = (SampleBuffer) decoder.decodeFrame(header, bitstream);
                 short[] samples = sampleBuffer.getBuffer();
                 int sampleCount = sampleBuffer.getBufferLength();
@@ -76,7 +79,7 @@ public class Mp3Player {
                 int sampleChannels = sampleBuffer.getChannelCount();
                 if (chunk == null || sampleRate != rate || sampleChannels != channels) {
                     if (position > 0) {
-                        offer(new PcmChunk(copyOf(chunk, position), rate, channels));
+                        offer(new PcmChunk(copyOf(chunk, position), rate, channels), playGeneration);
                     }
                     rate = sampleRate;
                     channels = sampleChannels;
@@ -84,28 +87,30 @@ public class Mp3Player {
                     position = 0;
                 }
                 int offset = 0;
-                while (offset < sampleCount && !stopping) {
+                while (offset < sampleCount && !stopping && generation == playGeneration) {
                     int amount = Math.min(sampleCount - offset, chunk.length - position);
                     System.arraycopy(samples, offset, chunk, position, amount);
                     offset += amount;
                     position += amount;
                     if (position == chunk.length) {
-                        offer(new PcmChunk(chunk, rate, channels));
+                        offer(new PcmChunk(chunk, rate, channels), playGeneration);
                         chunk = new short[Math.max(4096, rate * channels / 2)];
                         position = 0;
                     }
                 }
                 bitstream.closeFrame();
             }
-            if (position > 0 && !stopping) {
-                offer(new PcmChunk(copyOf(chunk, position), rate, channels));
+            if (position > 0 && !stopping && generation == playGeneration) {
+                offer(new PcmChunk(copyOf(chunk, position), rate, channels), playGeneration);
             }
         } catch (Throwable ex) {
-            if (!stopping) {
+            if (!stopping && generation == playGeneration) {
                 error = "Falha ao decodificar MP3: " + ex.getClass().getSimpleName();
             }
         } finally {
-            decoding = false;
+            if (generation == playGeneration) {
+                decoding = false;
+            }
             if (bitstream != null) {
                 try {
                     bitstream.close();
@@ -121,8 +126,9 @@ public class Mp3Player {
         return copy;
     }
 
-    private void offer(PcmChunk chunk) throws InterruptedException {
-        while (!stopping && !ready.offer(chunk, 200L, TimeUnit.MILLISECONDS)) {
+    private void offer(PcmChunk chunk, long playGeneration) throws InterruptedException {
+        while (!stopping && generation == playGeneration
+                && !ready.offer(chunk, 200L, TimeUnit.MILLISECONDS)) {
             // Back-pressure keeps decoded audio memory bounded.
         }
     }
@@ -187,6 +193,7 @@ public class Mp3Player {
     }
 
     public synchronized void stop() {
+        generation++;
         stopping = true;
         decoding = false;
         if (decoderThread != null) {
