@@ -17,7 +17,7 @@ public class BlockCinemaScreen extends BlockContainer {
     public BlockCinemaScreen() {
         super(Material.ROCK);
         setRegistryName(CinemaMod.MODID, "cinema_screen");
-        setUnlocalizedName(CinemaMod.MODID + ".cinema_screen");
+        setTranslationKey(CinemaMod.MODID + ".cinema_screen");
         setCreativeTab(CreativeTabs.DECORATIONS);
         setHardness(2.0F);
         setResistance(8.0F);
