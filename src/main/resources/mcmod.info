@@ -2,7 +2,7 @@
   {
     "modid": "minecraftcinema",
     "name": "Minecraft Cinema",
-    "description": "In-game MP4 cinema and MP3 player with configurable media limits.",
+    "description": "Cinema TV with remote, sofa furniture, MP4 video and MP3 audio player.",
     "version": "${version}",
     "mcversion": "${mcversion}",
     "url": "",

@@ -1,8 +1,8 @@
 package br.com.cinema.client;
 
 import br.com.cinema.media.CinemaPlayback;
+import br.com.cinema.media.VideoPlayer;
 import br.com.cinema.tile.TileEntityCinemaScreen;
-import java.awt.image.BufferedImage;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.BufferBuilder;
 import net.minecraft.client.renderer.GlStateManager;
@@ -11,27 +11,34 @@ import net.minecraft.client.renderer.tileentity.TileEntitySpecialRenderer;
 import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.client.renderer.vertex.DefaultVertexFormats;
 import net.minecraft.util.ResourceLocation;
+import net.minecraft.util.math.BlockPos;
 import org.lwjgl.opengl.GL11;
 
 public class RenderCinemaScreen extends TileEntitySpecialRenderer<TileEntityCinemaScreen> {
     private DynamicTexture texture;
     private ResourceLocation textureLocation;
-    private BufferedImage lastFrame;
+    private VideoPlayer.VideoFrame lastFrame;
     private int textureWidth;
     private int textureHeight;
 
     @Override
     public void render(TileEntityCinemaScreen tile, double x, double y, double z,
             float partialTicks, int destroyStage, float alpha) {
-        BufferedImage frame = CinemaPlayback.getVideoFrame();
-        if (frame == null || tile == null) {
+        if (tile == null || !tile.isPowered()) {
+            return;
+        }
+        BlockPos activeScreen = CinemaPlayback.getBoundScreen();
+        if (activeScreen == null || !activeScreen.equals(tile.getPos())) {
+            return;
+        }
+        VideoPlayer.VideoFrame frame = CinemaPlayback.getVideoFrame();
+        if (frame == null || frame.pixels == null) {
             return;
         }
 
-        if (texture == null || textureWidth != frame.getWidth()
-                || textureHeight != frame.getHeight()) {
-            textureWidth = frame.getWidth();
-            textureHeight = frame.getHeight();
+        if (texture == null || textureWidth != frame.width || textureHeight != frame.height) {
+            textureWidth = frame.width;
+            textureHeight = frame.height;
             texture = new DynamicTexture(textureWidth, textureHeight);
             textureLocation = Minecraft.getMinecraft().getTextureManager()
                     .getDynamicTextureLocation("cinema_screen", texture);
@@ -39,8 +46,7 @@ public class RenderCinemaScreen extends TileEntitySpecialRenderer<TileEntityCine
         }
 
         if (frame != lastFrame) {
-            frame.getRGB(0, 0, textureWidth, textureHeight,
-                    texture.getTextureData(), 0, textureWidth);
+            System.arraycopy(frame.pixels, 0, texture.getTextureData(), 0, frame.pixels.length);
             texture.updateDynamicTexture();
             lastFrame = frame;
         }
@@ -50,26 +56,22 @@ public class RenderCinemaScreen extends TileEntitySpecialRenderer<TileEntityCine
         GlStateManager.disableLighting();
         GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
         bindTexture(textureLocation);
-        drawFace(0.002D, false);
-        drawFace(0.998D, true);
+        drawScreenFace(2.0D / 16.0D - 0.001D);
         GlStateManager.enableLighting();
         GlStateManager.popMatrix();
     }
 
-    private void drawFace(double z, boolean reverse) {
+    private void drawScreenFace(double z) {
+        double minX = 2.0D / 16.0D;
+        double maxX = 14.0D / 16.0D;
+        double minY = 4.0D / 16.0D;
+        double maxY = 13.0D / 16.0D;
         BufferBuilder buffer = Tessellator.getInstance().getBuffer();
         buffer.begin(GL11.GL_QUADS, DefaultVertexFormats.POSITION_TEX);
-        if (!reverse) {
-            buffer.pos(0, 0, z).tex(0, 1).endVertex();
-            buffer.pos(1, 0, z).tex(1, 1).endVertex();
-            buffer.pos(1, 1, z).tex(1, 0).endVertex();
-            buffer.pos(0, 1, z).tex(0, 0).endVertex();
-        } else {
-            buffer.pos(1, 0, z).tex(0, 1).endVertex();
-            buffer.pos(0, 0, z).tex(1, 1).endVertex();
-            buffer.pos(0, 1, z).tex(1, 0).endVertex();
-            buffer.pos(1, 1, z).tex(0, 0).endVertex();
-        }
+        buffer.pos(minX, minY, z).tex(0, 1).endVertex();
+        buffer.pos(maxX, minY, z).tex(1, 1).endVertex();
+        buffer.pos(maxX, maxY, z).tex(1, 0).endVertex();
+        buffer.pos(minX, maxY, z).tex(0, 0).endVertex();
         Tessellator.getInstance().draw();
     }
 }

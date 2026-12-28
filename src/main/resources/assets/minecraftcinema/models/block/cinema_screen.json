@@ -1,6 +1,33 @@
 {
-  "parent": "block/cube_all",
   "textures": {
-    "all": "minecraft:blocks/obsidian"
-  }
+    "body": "minecraft:blocks/concrete_black",
+    "wood": "minecraft:blocks/planks_big_oak",
+    "led": "minecraft:blocks/redstone_block"
+  },
+  "elements": [
+    {
+      "from": [0, 2, 2],
+      "to": [16, 16, 14],
+      "faces": {
+        "down": {"texture": "#body"},
+        "up": {"texture": "#body"},
+        "north": {"texture": "#body"},
+        "south": {"texture": "#body"},
+        "west": {"texture": "#body"},
+        "east": {"texture": "#body"}
+      }
+    },
+    {
+      "from": [7, 0, 1],
+      "to": [9, 3, 3],
+      "faces": {
+        "down": {"texture": "#wood"},
+        "up": {"texture": "#wood"},
+        "north": {"texture": "#wood"},
+        "south": {"texture": "#wood"},
+        "west": {"texture": "#wood"},
+        "east": {"texture": "#wood"}
+      }
+    }
+  ]
 }

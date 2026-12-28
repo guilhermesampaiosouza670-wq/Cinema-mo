@@ -1,1 +1,3 @@
-tile.minecraftcinema.cinema_screen.name=Telão de Cinema
+tile.minecraftcinema.cinema_screen.name=TV de Cinema
+tile.minecraftcinema.cinema_sofa.name=Sofá de Cinema
+item.minecraftcinema.tv_remote.name=Controle Remoto da TV

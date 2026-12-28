@@ -17,6 +17,7 @@ public class GuiMediaLibrary extends GuiScreen {
 
     public GuiMediaLibrary(BlockPos position) {
         this.screenPosition = position;
+        CinemaPlayback.bindScreen(position);
     }
 
     @Override
@@ -93,7 +94,7 @@ public class GuiMediaLibrary extends GuiScreen {
     public void drawScreen(int mouseX, int mouseY, float partialTicks) {
         drawDefaultBackground();
         drawCenteredString(fontRenderer, "MINECRAFT CINEMA", width / 2, 18, 0xFFFFFF);
-        drawCenteredString(fontRenderer, "Coloque MP4 em Cinema/videos e MP3 em Cinema/music",
+        drawCenteredString(fontRenderer, "MP4 em Cinema/videos | MP3 em Cinema/music",
                 width / 2, 34, 0xAAAAAA);
         if (entries.isEmpty()) {
             drawCenteredString(fontRenderer, "Nenhum arquivo compatível encontrado.",

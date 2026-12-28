@@ -5,12 +5,12 @@ import br.com.cinema.tile.TileEntityCinemaScreen;
 import net.minecraft.block.BlockContainer;
 import net.minecraft.block.material.Material;
 import net.minecraft.block.state.IBlockState;
-import net.minecraft.creativetab.CreativeTabs;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.EnumFacing;
 import net.minecraft.util.EnumHand;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.text.TextComponentString;
 import net.minecraft.world.World;
 
 public class BlockCinemaScreen extends BlockContainer {
@@ -18,7 +18,7 @@ public class BlockCinemaScreen extends BlockContainer {
         super(Material.ROCK);
         setRegistryName(CinemaMod.MODID, "cinema_screen");
         setTranslationKey(CinemaMod.MODID + ".cinema_screen");
-        setCreativeTab(CreativeTabs.DECORATIONS);
+        setCreativeTab(net.minecraft.creativetab.CreativeTabs.DECORATIONS);
         setHardness(2.0F);
         setResistance(8.0F);
         setHarvestLevel("pickaxe", 0);
@@ -35,7 +35,14 @@ public class BlockCinemaScreen extends BlockContainer {
             EntityPlayer player, EnumHand hand, EnumFacing side,
             float hitX, float hitY, float hitZ) {
         if (!world.isRemote) {
-            player.openGui(CinemaMod.INSTANCE, 1, world, pos.getX(), pos.getY(), pos.getZ());
+            TileEntity tile = world.getTileEntity(pos);
+            if (tile instanceof TileEntityCinemaScreen
+                    && ((TileEntityCinemaScreen) tile).isPowered()) {
+                player.openGui(CinemaMod.INSTANCE, 1, world, pos.getX(), pos.getY(), pos.getZ());
+            } else {
+                player.sendStatusMessage(new TextComponentString(
+                        "A TV está desligada. Use o controle para ligar."), true);
+            }
         }
         return true;
     }

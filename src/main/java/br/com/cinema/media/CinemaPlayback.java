@@ -1,13 +1,22 @@
 package br.com.cinema.media;
 
-import java.awt.image.BufferedImage;
 import java.io.File;
+import net.minecraft.util.math.BlockPos;
 
 public final class CinemaPlayback {
     private static final VideoPlayer VIDEO = new VideoPlayer();
     private static final Mp3Player AUDIO = new Mp3Player();
+    private static volatile BlockPos boundScreen;
 
     private CinemaPlayback() {
+    }
+
+    public static void bindScreen(BlockPos position) {
+        boundScreen = position;
+    }
+
+    public static BlockPos getBoundScreen() {
+        return boundScreen;
     }
 
     public static synchronized void playVideo(File file) {
@@ -37,7 +46,7 @@ public final class CinemaPlayback {
         AUDIO.update();
     }
 
-    public static BufferedImage getVideoFrame() {
+    public static VideoPlayer.VideoFrame getVideoFrame() {
         return VIDEO.getFrame();
     }
 

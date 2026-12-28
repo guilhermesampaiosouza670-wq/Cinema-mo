@@ -1,1 +1,3 @@
-tile.minecraftcinema.cinema_screen.name=Cinema Screen
+tile.minecraftcinema.cinema_screen.name=Cinema TV
+tile.minecraftcinema.cinema_sofa.name=Cinema Sofa
+item.minecraftcinema.tv_remote.name=TV Remote
