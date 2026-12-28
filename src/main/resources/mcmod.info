@@ -1,0 +1,16 @@
+[
+  {
+    "modid": "minecraftcinema",
+    "name": "Minecraft Cinema",
+    "description": "In-game MP4 cinema and MP3 player with configurable media limits.",
+    "version": "${version}",
+    "mcversion": "${mcversion}",
+    "url": "",
+    "updateUrl": "",
+    "authorList": ["Cinema Project"],
+    "credits": "Built for Forge 1.12.2",
+    "logoFile": "",
+    "screenshots": [],
+    "dependencies": []
+  }
+]
