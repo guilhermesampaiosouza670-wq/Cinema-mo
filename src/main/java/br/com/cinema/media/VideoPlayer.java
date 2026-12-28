@@ -14,10 +14,12 @@ public class VideoPlayer {
     private volatile boolean paused;
     private volatile BufferedImage frame;
     private volatile String error = "";
+    private volatile long generation;
     private Thread worker;
 
     public synchronized void play(final File file) {
         stop();
+        final long playGeneration = generation;
         frame = null;
         error = "";
         running = true;
@@ -25,25 +27,25 @@ public class VideoPlayer {
         worker = new Thread(new Runnable() {
             @Override
             public void run() {
-                decode(file);
+                decode(file, playGeneration);
             }
         }, "Cinema-MP4-Decoder");
         worker.setDaemon(true);
         worker.start();
     }
 
-    private void decode(File file) {
+    private void decode(File file, long playGeneration) {
         SeekableByteChannel channel = null;
         try {
             channel = NIOUtils.readableChannel(file);
             FrameGrab grab = FrameGrab.createFrameGrab(channel);
             long frameDelay = Math.max(1L, 1000L / Math.max(1, CinemaConfig.videoFps));
 
-            while (running) {
-                while (paused && running) {
+            while (running && generation == playGeneration) {
+                while (paused && running && generation == playGeneration) {
                     Thread.sleep(50L);
                 }
-                if (!running) {
+                if (!running || generation != playGeneration) {
                     break;
                 }
                 long started = System.currentTimeMillis();
@@ -66,10 +68,14 @@ public class VideoPlayer {
         } catch (InterruptedException ignored) {
             Thread.currentThread().interrupt();
         } catch (Throwable ex) {
-            error = "Não foi possível decodificar este MP4: " + ex.getClass().getSimpleName();
+            if (generation == playGeneration) {
+                error = "Não foi possível decodificar este MP4: " + ex.getClass().getSimpleName();
+            }
         } finally {
             NIOUtils.closeQuietly(channel);
-            running = false;
+            if (generation == playGeneration) {
+                running = false;
+            }
         }
     }
 
@@ -78,6 +84,7 @@ public class VideoPlayer {
     }
 
     public synchronized void stop() {
+        generation++;
         running = false;
         paused = false;
         if (worker != null) {
